@@ -5,7 +5,7 @@
   # 1. 我们只安装需要的核心工具
   # direnv 会被Firebase Studio自动识别并激活
   packages = [
-    pkgs.nixFlakes
+    pkgs.nixVersions.stable
     pkgs.direnv
   ];
 
