@@ -1,60 +1,49 @@
-// 引入一个外部库，用于测试Cargo的依赖管理和C链接器
-use ring::rand::{SecureRandom, SystemRandom};
-use std::io::Write;
+use std::error::Error;
 
-// --- 健康检查脚本 ---
-// 这个程序将测试您的Firebase Studio Rust环境的几个核心功能。
+/// Asynchronously fetches the content of a web page.
+///
+/// # Arguments
+/// * `url` - The URL of the web page to download.
+///
+/// # Returns
+/// A `Result` containing the page content as a `String` if successful,
+/// or a `Box<dyn Error>` on failure.
+async fn fetch_web_content(url: &str) -> Result<String, Box<dyn Error>> {
+    // Send an asynchronous GET request to the URL.
+    let response = reqwest::get(url).await?;
 
-fn main() {
-    println!("--- Firebase Studio Rust Environment Health Check ---");
-
-    // 1. 依赖和链接器测试
-    // 如果这部分代码能成功编译和运行，说明Cargo和C链接器(stdenv.cc)都工作正常。
-    println!(
-        "
-[1/3] Testing Dependencies (ring crate) & C Linker..."
-    );
-    let mut random_byte = [0u8; 1];
-    let rng = SystemRandom::new();
-    match rng.fill(&mut random_byte) {
-        Ok(_) => println!(
-            "✅ Success: Successfully generated a random byte: {}",
-            random_byte[0]
-        ),
-        Err(_) => println!("❌ Error: Could not generate a random byte."),
+    // Check if the request was successful (status code 2xx).
+    if !response.status().is_success() {
+        let err_msg = format!("Request failed with status: {}", response.status());
+        return Err(err_msg.into());
     }
 
-    // 2. 调试器测试
-    // 我们将在这里设置一个断点，来验证vscode-lldb调试器是否工作。
-    println!(
-        "
-[2/3] Testing Debugger (vscode-lldb)..."
-    );
-    let mut sum = 0;
-    for i in 1..=5 {
-        sum += i;
-        // 在下面的println!行设置断点，您应该能看到每次循环时`i`和`sum`的值。
-        println!("   -> Loop {}: current sum is {}", i, sum);
-        // 在调试器模式下强制刷新输出缓冲区
-        std::io::stdout().flush().unwrap();
-    }
-    println!("✅ Success: Loop finished. Final sum is {}", sum);
+    // Read the response body as a string.
+    let content = response.text().await?;
 
-    // 3. 代码格式化测试 (rustfmt)
-    // 下面这行代码的格式是故意写错的，以便测试`cargo fmt`命令。
-    let unformatted_variable = true;
-    if unformatted_variable {
-        println!(
-            "
-[3/3] Testing Formatter (rustfmt)..."
-        );
-        println!(
-            "✅ Success: If you ran 'cargo fmt', the code for this section should now look clean."
-        );
-    }
+    Ok(content)
+}
 
-    println!(
-        "
---- Health Check Complete ---"
-    );
+#[tokio::main]
+async fn main() {
+    let url_to_fetch = "https://www.rust-lang.org";
+
+    println!("Attempting to download content from: {}", url_to_fetch);
+
+    // Call our asynchronous function and wait for it to complete.
+    match fetch_web_content(url_to_fetch).await {
+        Ok(content) => {
+            println!("\n--- Successfully fetched content ---");
+            // Print the first 200 characters for brevity.
+            if content.len() > 200 {
+                println!("{}\n...", &content[..200]);
+            } else {
+                println!("{}", content);
+            }
+        }
+        Err(e) => {
+            println!("\n--- An error occurred ---");
+            println!("Error: {}", e);
+        }
+    }
 }
