@@ -1,0 +1,9 @@
+{
+  "rust-analyzer.cargo.overrideCommand": [
+    "nix",
+    "develop",
+    "-c",
+    "--",
+    "cargo"
+  ]
+}
