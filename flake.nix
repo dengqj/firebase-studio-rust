@@ -14,7 +14,8 @@
         pkgs = nixpkgs.legacyPackages.${system};
         
         # 1. 使用crane来构建我们的Rust项目
-        craneLib = crane.lib.${system}.overrideToolchain (
+        craneLibRaw = crane.lib.${system};
+        craneLib = craneLibRaw.overrideToolchain (
           pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml
         );
 
