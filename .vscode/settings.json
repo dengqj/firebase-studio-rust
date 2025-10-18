@@ -1,3 +1,4 @@
 {
-  "rust-analyzer.server.path": "/home/user/app/.vscode/rust-analyzer-wrapper.sh"
+    "rust-analyzer.cargo.path": ".vscode/rust-analyzer-wrapper.sh",
+    "lldb.cargo": ".vscode/cargo-wrapper.sh"
 }

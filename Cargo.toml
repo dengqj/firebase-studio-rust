@@ -6,4 +6,5 @@ edition = "2021"
 # See more keys and their definitions at https://doc.rust-lang.org/cargo/reference/manifest.html
 
 [dependencies]
-reqwest = { version = "0.12.24", features = ["blocking"] }
+# 这个库需要C编译器和链接器，是测试stdenv.cc的好方法
+ring = "0.17.8"
