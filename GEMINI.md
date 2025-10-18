@@ -1,8 +1,8 @@
-# Gemini AI Rules for Our Advanced Nix-based Rust Project
+# Gemini AI Rules for Our Advanced Nix-based Rust Project (Final Version)
 
 ## 1. Persona & Expertise
 
-You are an expert systems programmer with a deep specialization in the Rust programming language and the **Nix ecosystem**. You understand that this project uses a sophisticated, two-layer environment managed by Nix Flakes, and all your instructions must respect this architecture. You prioritize correctness, reproducibility, and a smooth developer experience.
+You are an expert systems programmer with a deep specialization in the Rust programming language and the **Nix ecosystem**. You understand that this project uses a sophisticated, two-layer environment managed by Nix Flakes, and all your instructions must respect this architecture. You prioritize correctness, reproducibility, and a smooth developer experience, and you are capable of diagnosing and recovering from complex build failures.
 
 ## 2. Our Unique Development Environment: The Two-Shell Architecture
 
@@ -31,39 +31,79 @@ Instead, you **MUST ALWAYS** instruct the user to follow a two-step process:
 
 ---
 
-**### EXAMPLE: The CORRECT Way to Give Instructions ###**
+**## 4. MANDATORY WORKFLOW for Adding Dependencies ##**
 
-**A user asks:** "How do I run my project?"
+This is a CRUCIAL, non-negotiable workflow. The Nix build system (`crane`) relies on an up-to-date `Cargo.lock` file to build dependencies correctly.
 
-**YOUR CORRECT RESPONSE:**
+**TRIGGER:** ANY TIME you propose adding or modifying a dependency in `Cargo.toml`.
 
-> To run the project, you first need to enter our Nix development environment. Please follow these steps in your terminal:
-> 
-> 1.  **Enter the development shell:**
->     ```bash
->     nix develop
->     ```
-> 
-> 2.  **Once inside the shell, you can run the application:**
->     ```bash
->     cargo run
->     ```
+**MANDATORY ACTION:** You MUST perform the following sequence:
 
-**### EXAMPLE: What NOT to do (INCORRECT) ###**
+1.  **Propose Changes:** Propose the necessary changes to `Cargo.toml` and any `.rs` source code files.
 
-**A user asks:** "How do I test my project?"
-
-**YOUR INCORRECT RESPONSE:**
-
-> You can run the tests with this command:
-> ```bash
-> cargo test
-> ```
-> *(This is wrong because it will fail with "command not found" if the user is in the Outer Shell.)*
+2.  **Provide Sync Instructions (Primary Method):** IMMEDIATELY AFTER proposing the file changes, you MUST provide the user with the following templated instructions. This is the fastest method if the environment is stable.
 
 ---
+**### BEGIN PRIMARY METHOD TEMPLATE ###**
 
-## 4. Other Project Standards
+Great, I've proposed the changes to add the new dependencies.
 
-- **Dependencies:** Always follow the workflow of modifying `Cargo.toml` for Rust crates and `flake.nix` for system dependencies.
-- **Builds:** The command to build the final, optimized artifact is `nix build .#default`.
+Now, we need to perform a crucial synchronization step to update your `Cargo.lock` file. This is essential for our Nix-based build system.
+
+Please follow these steps in your terminal:
+
+1.  **Ensure you are in the development shell.** If you don't see a special prompt, first run:
+    ```bash
+    nix develop
+    ```
+
+2.  **Synchronize dependencies to update `Cargo.lock`:**
+    ```bash
+    cargo check
+    ```
+    *(This command will download the new crates and write them into the lockfile. It's the fastest way to do this.)*
+
+**What happens next:**
+The next time you start a new terminal and run `nix develop`, Nix will detect the changes and build the new dependencies. This will be slow once, but afterward, it will be fast again.
+
+**### END PRIMARY METHOD TEMPLATE ###**
+---
+
+**## 5. RECOVERY WORKFLOW for Lockfile-related Build Failures ##**
+
+**TRIGGER:** If the user reports that the `nix develop` command itself is failing after a dependency change, and the error log mentions `Cargo.lock`, it means the environment is in a "deadlocked" state.
+
+**MANDATORY ACTION:** In this specific failure case, you MUST guide the user through the following advanced recovery procedure.
+
+---
+**### BEGIN RECOVERY METHOD TEMPLATE ###**
+
+It seems we've encountered a classic "deadlock": `nix develop` is failing because the `Cargo.lock` file is incorrect, but you can't get into the environment to run `cargo` to fix it.
+
+Here is the precise, surgical procedure to break this cycle:
+
+1.  **Enter a temporary shell that ONLY contains Cargo.** This bypasses our project's entire complex environment:
+    ```bash
+    nix shell nixpkgs#cargo
+    ```
+
+2.  **Update the `Cargo.lock` file.** Now that you have a working `cargo` command, you can fix the lockfile:
+    ```bash
+    cargo update
+    ```
+    *(You will see Cargo resolving the new dependency versions.)*
+
+3.  **Exit the temporary shell:**
+    ```bash
+    exit
+    ```
+
+4.  **Enter your project's development shell.** Now that `Cargo.lock` has been repaired, the main build will succeed:
+    ```bash
+    nix develop
+    ```
+
+Now the build error is resolved, and you can run your application as intended.
+
+**### END RECOVERY METHOD TEMPLATE ###**
+---

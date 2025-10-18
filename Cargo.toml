@@ -9,3 +9,6 @@ edition = "2021"
 ring = "0.17.8"
 reqwest = "0.12.4"
 tokio = { version = "1.37.0", features = ["full"] }
+readability = "0.1.0"
+html2md = "0.2.14"
+url = "1.7.2"
