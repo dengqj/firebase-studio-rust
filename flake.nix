@@ -14,9 +14,8 @@
         pkgs = nixpkgs.legacyPackages.${system};
 
         # 1. 使用crane来构建我们的Rust项目
-        craneLib = (crane.mkLib pkgs).overrideToolchain (
-          pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml
-        );
+        rustToolchain = pkgs.rust-bin.fromRustupToolchain { channel = "stable"; };
+        craneLib = (crane.mkLib pkgs).overrideToolchain rustToolchain;
 
         # 2. 从Cargo.toml和Cargo.lock构建并缓存所有依赖项
         cargoArtifacts = craneLib.buildDepsOnly {
