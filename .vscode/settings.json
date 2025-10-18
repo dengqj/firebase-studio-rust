@@ -1,9 +1,3 @@
 {
-  "rust-analyzer.cargo.overrideCommand": [
-    "nix",
-    "develop",
-    "-c",
-    "--",
-    "cargo"
-  ]
+  "rust-analyzer.server.path": "/home/user/app/.vscode/rust-analyzer-wrapper.sh"
 }
