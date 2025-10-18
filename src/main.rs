@@ -1,5 +1,6 @@
 // 引入一个外部库，用于测试Cargo的依赖管理和C链接器
 use ring::rand::{SecureRandom, SystemRandom};
+use std::io::Write;
 
 // --- 健康检查脚本 ---
 // 这个程序将测试您的Firebase Studio Rust环境的几个核心功能。
@@ -34,6 +35,8 @@ fn main() {
         sum += i;
         // 在下面的println!行设置断点，您应该能看到每次循环时`i`和`sum`的值。
         println!("   -> Loop {}: current sum is {}", i, sum);
+        // 在调试器模式下强制刷新输出缓冲区
+        std::io::stdout().flush().unwrap();
     }
     println!("✅ Success: Loop finished. Final sum is {}", sum);
 

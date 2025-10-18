@@ -1,4 +1,8 @@
 {
-    "rust-analyzer.cargo.path": ".vscode/rust-analyzer-wrapper.sh",
+    "[rust]": {
+        "editor.defaultFormatter": "rust-lang.rust-analyzer"
+    },
+    "rust-analyzer.server.path": ".vscode/rust-analyzer-wrapper.sh",
+    "rust-analyzer.cargo.path": ".vscode/cargo-wrapper.sh",
     "lldb.cargo": ".vscode/cargo-wrapper.sh"
 }
