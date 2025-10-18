@@ -9,10 +9,13 @@
     pkgs.rustc
     pkgs.rustfmt
     pkgs.stdenv.cc
+    pkgs.pkg-config
+    pkgs.openssl.dev
   ];
   # Sets environment variables in the workspace
   env = {
     RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+    PKG_CONFIG_PATH = "${pkgs.openssl.dev}/lib/pkgconfig";
   };
   idx = {
     # Search for the extensions you want on https://open-vsx.org/ and use "publisher.id"
