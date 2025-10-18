@@ -1,3 +1,4 @@
+
 # flake.nix
 {
   description = "A flake for a robust Rust development environment";
@@ -23,11 +24,14 @@
 
         cargoArtifacts = craneLib.buildDepsOnly {
           src = ./.;
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl ];
         };
 
         my-app = craneLib.buildPackage {
           src = ./.;
-          buildInputs = [ cargoArtifacts ];
+          nativeBuildInputs = with pkgs; [ pkg-config ];
+          buildInputs = with pkgs; [ openssl cargoArtifacts ];
         };
 
       in
