@@ -12,10 +12,9 @@
     flake-utils.lib.eachDefaultSystem (system:
       let
         pkgs = nixpkgs.legacyPackages.${system};
-        
+
         # 1. 使用crane来构建我们的Rust项目
-        craneLibRaw = crane.lib.${system};
-        craneLib = craneLibRaw.overrideToolchain (
+        craneLib = (crane.mkLib pkgs).overrideToolchain (
           pkgs.rust-bin.fromRustupToolchainFile ./rust-toolchain.toml
         );
 
@@ -39,16 +38,16 @@
         devShells.default = pkgs.mkShell {
           # 这是关键：我们把所有开发工具和系统依赖都放在这里
           inputsFrom = [ my-app ];
-          
+
           nativeBuildInputs = with pkgs; [
             # 核心开发工具
             craneLib.cargo # 来自crane的cargo
             craneLib.rustc # 来自crane的rustc
             rust-analyzer # 保证IDE集成
-            
+
             # 开发体验优化工具
             cargo-watch
-            
+
             # 任何需要的系统依赖
             openssl
             pkg-config
