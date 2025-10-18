@@ -18,7 +18,8 @@
       warm-up-cache = "nix build .#default";
     };
     onStart = {
-      dev-server = "cargo watch -x run";
+      # Wrap the command in nix develop to ensure it runs in the flake environment
+      dev-server = "nix develop -c cargo watch -x run";
     };
   };
 }

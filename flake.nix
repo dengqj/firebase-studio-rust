@@ -1,4 +1,3 @@
-
 # flake.nix
 {
   description = "A flake for a robust Rust development environment";
@@ -53,6 +52,8 @@
           ];
 
           RUST_SRC_PATH = "${pkgs.rustPlatform.rustLibSrc}";
+
+          shellHook = "unset PROMPT_COMMAND";
         };
       }
     );
